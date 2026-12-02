@@ -790,7 +790,7 @@ const LaymakerModel = (() => {
 
  function pickButton(p,featured=false){
   const active=selected.has(p.id),done=LaymakerModel.settled(p.result);
-  const sub=[!moneyline(p)?'Point spread':null,featured?p.sportsbook:null,done?p.result.toUpperCase():null].filter(Boolean).join(' · ');
+  const sub=[moneyline(p)?'Moneyline':'Point spread',featured?p.sportsbook:null,done?p.result.toUpperCase():null].filter(Boolean).join(' · ');
   return '<div class="pick-choice inline-pick-info" data-row-pick="'+esc(p.id)+'"><button type="button" class="pick-button" data-pick="'+esc(p.id)+'" aria-pressed="'+active+'" aria-label="'+esc(LaymakerModel.shortLabel(p)+', '+pct(p.ocs)+' OCS'+(done?', '+p.result:'') )+'"'+(done?' disabled':'')+'><span class="pick-text">'+matchMarkup(p)+(sub?'<span class="market-sub">'+esc(sub)+'</span>':'')+'</span></button>'+pickInfo(p)+'<span class="pick-check" aria-hidden="true">✓</span></div>';
  }
  function empty(title,subtitle=''){
