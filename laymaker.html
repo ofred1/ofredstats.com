@@ -577,6 +577,13 @@ main.lay-board{max-width:1160px}
 .must-single .market-sub{margin-top:5px}
 @media(max-width:480px){.must-single{padding:13px}.must-match{font-size:12px}.inline-pick-info{padding-right:10px}}
 .yesterday-record{font-size:12px;color:#69758b;line-height:1.6}.yesterday-record strong{font-weight:750}.yesterday-record .record-w{color:#147b50}.yesterday-record .record-l{color:#b7424d}
+
+/* Give the date and yesterday's result a full row on narrow screens. */
+@media (max-width:700px){
+ .board-heading{flex-wrap:wrap}
+ .board-heading .board-date{flex:0 0 100%;min-width:0}
+ .yesterday-record{white-space:nowrap}
+}
 </style>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
 <style>main.lay-board[hidden]{display:none!important}</style>
