@@ -636,7 +636,7 @@ main.lay-board{max-width:1160px}
    </section>
   </div>
   <aside class="side-board" aria-label="Featured picks">
-   <section class="bet-panel hot-panel" aria-labelledby="hot-title"><div class="bet-panel-head"><h2 id="hot-title">Hot Take</h2><span class="record" id="hot-record" aria-label="Hot Take record"></span></div><div id="hot-list"></div></section>
+   <section class="bet-panel hot-panel" aria-labelledby="hot-title"><div class="bet-panel-head"><h2 id="hot-title">Hot Take</h2><div class="daily-results"><span class="record" id="hot-record" aria-label="Hot Take record"></span><span class="daily-streak" id="hot-streak" hidden></span></div></div><div id="hot-list"></div></section>
    <section class="bet-panel daily-panel" aria-labelledby="daily-title"><div class="bet-panel-head"><h2 id="daily-title">Daily Pick</h2><div class="daily-results"><span class="record" id="daily-record" aria-label="Daily Pick record"></span><span class="daily-streak" id="daily-streak" hidden></span></div></div><div id="daily-list"></div></section>
    <section class="bet-panel ofred-panel" aria-labelledby="ofred-title">
     <div class="bet-panel-head"><h2 id="ofred-title">OFred's Picks</h2><div class="section-actions"><span class="record" id="ofred-record" aria-label="OFred's picks record"></span><button type="button" class="info-button" id="ofred-info" aria-label="About OFred's picks" data-description="These are the bets that I am actually betting on.">?</button></div></div>
@@ -871,6 +871,23 @@ const LaymakerModel = (() => {
   $('daily-streak').hidden=false;
   $('daily-streak').textContent=streak.count+'-'+(streak.type==='win'?'win':'loss')+' streak';
   $('daily-streak').style.color=streak.type==='win'?'#147b50':'#b7424d';
+ }
+ function hotStreak(items,prior){
+  const cutoff=prior?.through||'';
+  const settled=LaymakerModel.unique(items).filter(p=>['win','loss'].includes(p.result)&&(!cutoff||String(p.date||'')>cutoff)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  if(!settled.length)return prior||null;
+  const type=settled[0].result;let count=0;
+  for(const p of settled){if(p.result!==type)break;count++;}
+  if(count===settled.length&&prior?.type===type)count+=prior.count||0;
+  return {type,count};
+ }
+ const hotCurrent=data.hot_take;
+ const hotItems=[...(history.hot_takes||[]),...(hotCurrent?[hotCurrent]:[])];
+ const hotRun=hotStreak(hotItems,data.archived_hot_streak);
+ if(hotRun?.count){
+  $('hot-streak').hidden=false;
+  $('hot-streak').textContent=hotRun.count+'-'+(hotRun.type==='win'?'win':'loss')+' streak';
+  $('hot-streak').style.color=hotRun.type==='win'?'#147b50':'#b7424d';
  }
  function renderBuilder(){
   const legs=[...selected].map(id=>current.get(id)).filter(Boolean);
