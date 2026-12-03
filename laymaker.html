@@ -576,6 +576,7 @@ main.lay-board{max-width:1160px}
 .must-match .pick-info-button{display:inline-grid;vertical-align:middle;margin-left:7px}
 .must-single .market-sub{margin-top:5px}
 @media(max-width:480px){.must-single{padding:13px}.must-match{font-size:12px}.inline-pick-info{padding-right:10px}}
+.yesterday-record{font-size:12px;color:#69758b;line-height:1.6}.yesterday-record strong{font-weight:750}.yesterday-record .record-w{color:#147b50}.yesterday-record .record-l{color:#b7424d}
 </style>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
 <style>main.lay-board[hidden]{display:none!important}</style>
@@ -606,7 +607,7 @@ main.lay-board{max-width:1160px}
 <main class="lay-board" hidden>
  <div class="board-heading">
   <h1 id="laymaker-title" class="laymaker-title"><span class="par-prefix">(par)</span><span class="laymaker-word" aria-label="LAYMAKER"><span>LAY</span><svg class="layup-icon" viewBox="0 0 46 64" fill="none" aria-hidden="true"><circle cx="22" cy="13" r="10.5" fill="#ed9347" stroke="#183454" stroke-width="1.5"/><path d="M12 13h20M22 3v20M15 5c8 4 7 12 14 16M29 5c-8 4-7 12-14 16" stroke="#183454" stroke-width="1.1"/><path d="m1 55 13-8 15-19 5 5-14 20c-1 2-3 3-5 4L3 63Z" fill="#2864da"/><path d="M28 34c-2-2-3-4-3-7l.8-3.5c.4-1.5 2.5-1.3 2.5.4v1c4-1 6-4 6.5-7.5l.2-7c.1-2 2.8-2 3-.1l.3 6.6c.4 5.6-1 10-4.2 13.8L32 34Z" fill="#2864da"/></svg><span>MAKER</span></span></h1>
-  <div class="board-date"><time id="board-date"></time></div>
+  <div class="board-date"><time id="board-date"></time><div id="yesterday-record" class="yesterday-record" hidden></div></div>
  </div>
  <p class="board-footnote top-board-note">OCS = OFred Confidence Score. Picks are opinions, not guaranteed outcomes. Selecting picks builds a parlay preview; no bets are placed here.</p>
  <section id="must-banner" class="must-banner" aria-label="Must-picks" hidden>
@@ -753,6 +754,13 @@ const LaymakerModel = (() => {
  const dateObject=new Date(boardDate+'T12:00:00Z');
  $('board-date').dateTime=boardDate;
  $('board-date').textContent=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dateObject);
+ const previous=data.yesterday_record;
+ const yesterday=new Date(dateObject);yesterday.setUTCDate(yesterday.getUTCDate()-1);
+ if(previous&&previous.date===yesterday.toISOString().slice(0,10)&&Number.isInteger(previous.wins)&&previous.wins>=0&&Number.isInteger(previous.losses)&&previous.losses>=0){
+  const record=$('yesterday-record');record.hidden=false;
+  record.innerHTML='Yesterday’s record: <strong class="record-w">'+previous.wins+'W</strong> – <strong class="record-l">'+previous.losses+'L</strong>';
+  record.title='Individual picks including Hot Take; Daily Pick counted once. Parlays excluded.';
+ }
  const history=data.history||{};
  const picks=LaymakerModel.unique((data.picks||[]).filter(LaymakerModel.validPick)).filter(p=>(p.date||boardDate)===boardDate);
  const lookup=new Map(LaymakerModel.unique([...(history.picks||[]),...(data.picks||[])].filter(LaymakerModel.validPick)).map(p=>[p.id,p]));
