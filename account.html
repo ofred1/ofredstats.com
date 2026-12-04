@@ -612,7 +612,7 @@ main.lay-board{max-width:1160px}
 <button class="btn" id="reset-password" type="button">Forgot password?</button>
 </form>
 <p id="account-message" role="status" aria-live="polite"></p>
-<div id="signed-in" hidden><a class="btn" href="/laymaker.html">Open LAYmaker</a><button class="btn" id="sign-out">Sign out</button></div>
+<div id="signed-in" hidden><a class="btn" id="open-admin" href="/admin.html" hidden>Open Admin</a><a class="btn" href="/laymaker.html">Open LAYmaker</a><button class="btn" id="sign-out">Sign out</button></div>
 <a href="/index.html">Back to Team Rankings</a>
 </main>
 <script>
@@ -622,6 +622,9 @@ main.lay-board{max-width:1160px}
  const message=text=>$('account-message').textContent=text;
  function setMode(next){mode=next;$('submit-account').textContent=next==='signup'?'Create account':'Sign in';$('password').autocomplete=next==='signup'?'new-password':'current-password';$('sign-in-tab').setAttribute('aria-pressed',String(next==='signin'));$('sign-up-tab').setAttribute('aria-pressed',String(next==='signup'));message('');}
  async function sessionView(session){
+  $('open-admin').hidden=true;
+  if(session&&!recovery){client.rpc('ofred_is_admin').then(({data,error})=>{if(!error&&data===true&&!$('signed-in').hidden)$('open-admin').hidden=false;}).catch(()=>{});}
+
   document.querySelector('.account-tabs').hidden=!!session || recovery;
   $('signed-in').hidden=!session;
   if(session&&!recovery){$('account-form').hidden=true;message('Signed in as '+session.user.email+'. Open LAYmaker to check your access.');}
